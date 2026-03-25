@@ -1,0 +1,9 @@
+torch
+tqdm
+rich
+pandas
+numpy
+scikit-learn
+pyyaml
+matplotlib
+tensorboard

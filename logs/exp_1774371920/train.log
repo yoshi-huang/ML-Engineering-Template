@@ -1,0 +1,29 @@
+2026-03-25 01:05:22,230 | INFO | Epoch 1 | Train Loss: 0.8942 | Test Loss: 0.8357
+2026-03-25 01:05:22,359 | INFO | Epoch 4 | Train Loss: 0.8949 | Test Loss: 0.8356
+2026-03-25 01:05:22,504 | INFO | Epoch 7 | Train Loss: 0.8944 | Test Loss: 0.8355
+2026-03-25 01:05:22,720 | INFO | Epoch 10 | Train Loss: 0.8936 | Test Loss: 0.8353
+2026-03-25 01:05:22,869 | INFO | Epoch 13 | Train Loss: 0.8903 | Test Loss: 0.8330
+2026-03-25 01:05:22,971 | INFO | Epoch 16 | Train Loss: 0.6327 | Test Loss: 0.6786
+2026-03-25 01:05:23,080 | INFO | Epoch 19 | Train Loss: 0.6212 | Test Loss: 0.6489
+2026-03-25 01:05:23,192 | INFO | Epoch 22 | Train Loss: 0.6157 | Test Loss: 0.6490
+2026-03-25 01:05:23,303 | INFO | Epoch 25 | Train Loss: 0.6027 | Test Loss: 0.6545
+2026-03-25 01:05:23,413 | INFO | Epoch 28 | Train Loss: 0.6082 | Test Loss: 0.6616
+2026-03-25 01:05:23,620 | INFO | Epoch 31 | Train Loss: 0.6094 | Test Loss: 0.6807
+2026-03-25 01:05:23,734 | INFO | Epoch 34 | Train Loss: 0.6059 | Test Loss: 0.6497
+2026-03-25 01:05:23,853 | INFO | Epoch 37 | Train Loss: 0.5985 | Test Loss: 0.7098
+2026-03-25 01:05:23,958 | INFO | Epoch 40 | Train Loss: 0.6099 | Test Loss: 0.6386
+2026-03-25 01:05:24,086 | INFO | Epoch 43 | Train Loss: 0.6075 | Test Loss: 0.6376
+2026-03-25 01:05:24,216 | INFO | Epoch 46 | Train Loss: 0.5990 | Test Loss: 0.6460
+2026-03-25 01:05:24,335 | INFO | Epoch 49 | Train Loss: 0.6029 | Test Loss: 0.6337
+2026-03-25 01:05:24,457 | INFO | Epoch 52 | Train Loss: 0.6002 | Test Loss: 0.6348
+2026-03-25 01:05:24,569 | INFO | Epoch 55 | Train Loss: 0.6044 | Test Loss: 0.6350
+2026-03-25 01:05:24,676 | INFO | Epoch 58 | Train Loss: 0.5964 | Test Loss: 0.6438
+2026-03-25 01:05:24,789 | INFO | Epoch 61 | Train Loss: 0.5994 | Test Loss: 0.6426
+2026-03-25 01:05:24,885 | INFO | Epoch 64 | Train Loss: 0.5966 | Test Loss: 0.6589
+2026-03-25 01:05:25,003 | INFO | Epoch 67 | Train Loss: 0.6062 | Test Loss: 0.6343
+2026-03-25 01:05:25,112 | INFO | Epoch 70 | Train Loss: 0.6016 | Test Loss: 0.6292
+2026-03-25 01:05:25,222 | INFO | Epoch 73 | Train Loss: 0.5997 | Test Loss: 0.6310
+2026-03-25 01:05:25,328 | INFO | Epoch 76 | Train Loss: 0.5937 | Test Loss: 0.6283
+2026-03-25 01:05:25,419 | INFO | Epoch 79 | Train Loss: 0.5959 | Test Loss: 0.6267
+2026-03-25 01:05:25,472 | INFO | Train complete
+2026-03-25 01:05:25,484 | INFO | accuracy : 75.0000 %
