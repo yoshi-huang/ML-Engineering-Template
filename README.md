@@ -27,7 +27,7 @@
 ## 執行流程
 ```mermaid
 flowchart TD
-    A([main.py]) --> B
+    A([main.py]) --> INIT
 
     subgraph INIT["初始化"]
         direction LR
