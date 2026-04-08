@@ -30,21 +30,25 @@ flowchart TD
     A([main.py]) --> B
 
     subgraph INIT["初始化"]
+        direction LR
         B[偵測裝置 CUDA / CPU]
         B --> C[產生實驗名稱\nexp_timestamp]
         C --> D[建立 TensorBoard Writer\nruns/exp_*/]
         C --> E[建立 Logger\nlogs/exp_*/train.log\nlogs/latest.log]
     end
 
-    INIT --> CONFIG
+    D --> CONFIG
+    E --> CONFIG
 
     subgraph CONFIG["讀取設定 : utils/config.py"]
+        direction TD
         F[載入 configs/config.yaml\nbatch_size=32 / lr=0.0005 / epochs=100\ninput_dim=20 / num_classes=2]
     end
 
     CONFIG --> DATA
 
     subgraph DATA["資料準備 : data/dataset.py"]
+        direction TD
         G[讀取 heart.csv] --> H[One-Hot Encoding\nSex / ChestPainType / RestingECG\nExerciseAngina / ST_Slope]
         H --> I[train_test_split\n10% → Test]
         I --> J[train_test_split\n10% → Val / 90% → Train]
@@ -54,6 +58,7 @@ flowchart TD
     DATA --> DL
 
     subgraph DL["DataLoader"]
+        direction TD
         L[train_loader\nshuffle=True]
         M[val_loader\nshuffle=True]
         N[test_loader\nshuffle=False]
@@ -68,6 +73,7 @@ flowchart TD
     MODEL --> OPTIM
 
     subgraph OPTIM["訓練元件"]
+        direction TD
         P[Loss: CrossEntropyLoss]
         Q[Optimizer: SGD lr=0.0005]
     end
@@ -75,9 +81,11 @@ flowchart TD
     OPTIM --> TRAIN
 
     subgraph TRAIN["Train : engine/train.py"]
+        direction TD
         R([for epoch in range 100]) --> S
 
         subgraph TRAINLOOP["Train Loop  model.train()"]
+            
             S[for X, y in train_loader]
             S --> T[forward: preds = model X]
             T --> U[loss = CrossEntropyLoss preds, y]
