@@ -29,11 +29,15 @@ def CSV_loader(Dataset_path, categorical_cols=[]):
     print(X.dtype, X.shape)
     print(y.dtype, y.shape)
 
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=42, shuffle=True
+    X, X_test, y, y_test = train_test_split(
+        X, y, test_size=0.1, random_state=42, shuffle=True
+    )
+    X_train, X_val, y_train, y_val = train_test_split(
+        X, y, test_size=0.1, random_state=42, shuffle=True
     )
 
     train_dataset = CSVDataset(X_train, y_train)
+    vaild_dataset = CSVDataset(X_val, y_val)
     test_dataset = CSVDataset(X_test, y_test)
 
-    return train_dataset, test_dataset
+    return train_dataset, vaild_dataset, test_dataset

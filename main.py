@@ -12,15 +12,12 @@ import torch.nn as nn
 from models.model import MLP
 
 from engine.train import train
-from utils.metrics import accuracy
-
 
 def main():
 
-    exp_name = f"exp_{int(time.time())}"
-
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    
+
+    exp_name = f"exp_{int(time.time())}"
     
     writer = SummaryWriter(f"runs/{exp_name}")
     logger = get_logger(log_dir=f"logs/{exp_name}")
@@ -39,16 +36,17 @@ def main():
 
     categorical_cols = ["Sex", "ChestPainType", "RestingECG", "ExerciseAngina", "ST_Slope"]
 
-    train_dataset, test_dataset = CSV_loader(data_path, categorical_cols=categorical_cols)
+    train_dataset, vaild_dataset, test_dataset = CSV_loader(data_path, categorical_cols=categorical_cols)
     
     train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
+    vaild_loader = DataLoader(vaild_dataset, batch_size=batch_size, shuffle=True)
     test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
 
-    dataloader = (train_loader, test_loader)
+    dataloader = (train_loader, vaild_loader, test_loader)
 
     # ------
 
-    model = MLP(input_dim=config["model"]["input_dim"])
+    model = MLP(input_dim=config["model"]["input_dim"], num_classes=config["model"]["num_classes"])
     model = model.to(device)
 
     loss_fn = nn.CrossEntropyLoss()
@@ -65,14 +63,6 @@ def main():
     # ------
 
     torch.save(model.state_dict(), "models/model.pth")
-
-    model.eval() 
-    for X, y in test_loader:
-        outputs = model(X)
-        labels = y
-    
-    logger.info("Train complete")
-    logger.info(f"accuracy : {100*accuracy(outputs, labels):.4f} %")
 
 if __name__ == "__main__":
     main()

@@ -1,4 +1,5 @@
 import torch
+from engine.evaluate import evaluate
 from tqdm.rich import trange
 
 def train(model, 
@@ -10,7 +11,7 @@ def train(model,
           visualizer=()
           ):
 
-    train_loader,test_loader = dataloader
+    train_loader, val_loader, test_loader, = dataloader
     logger, writer = visualizer
 
     for epoch in trange(epochs):
@@ -33,25 +34,27 @@ def train(model,
             epoch_train_loss += loss.item()
         
         epoch_train_loss /= len(train_loader)
-        writer.add_scalar("Loss/train", epoch_train_loss, epoch+1)
-
-        # ------
-
-        model.eval()
-        epoch_test_loss = 0
-
-        with torch.no_grad():
-            for X_val, y_val in test_loader:
-                preds = model(X_val)
-                loss = loss_fn(preds, y_val)
-                epoch_test_loss += loss.item()
-
-        epoch_test_loss /= len(test_loader)
-        writer.add_scalar("Loss/test", epoch_test_loss, epoch+1)
-
-        # ------
-
-        log = f"Epoch {epoch+1} | Train Loss: {epoch_train_loss:.4f} | Test Loss: {epoch_test_loss:.4f}"
         
-        if (epoch%(epochs//25))==0 : logger.info(log)
-        else : logger.debug(log)
+
+        # ------
+
+        epoch_val_loss, epoch_val_acc = evaluate(model, val_loader, loss_fn, device)
+
+        # ------
+
+        log_train = f"Epoch {epoch+1} | Train Loss: {epoch_train_loss:.4f} "
+        log_val = f"Epoch {epoch+1} | Val Loss: {epoch_val_loss:.4f} | Val Acc: {epoch_val_acc:.4f} "
+
+        if writer:
+            writer.add_scalar("Loss/train", epoch_train_loss, epoch+1)
+            writer.add_scalar("Loss/val", epoch_val_loss, epoch+1)
+            writer.add_scalar("Acc/val", epoch_val_acc, epoch+1)
+
+        if (epochs%(epochs//25))==0 : 
+            logger.info(log_train)
+            logger.info(log_val)
+
+    # ------
+
+    test_loss, test_acc = evaluate(model, test_loader, loss_fn, device)
+    logger.info(f"TEST | Test Loss: {test_loss:.4f} | Test Acc: {test_acc:.4f}")

@@ -2,7 +2,7 @@ import torch.nn as nn
 
 class MLP(nn.Module):
 
-    def __init__(self, input_dim):
+    def __init__(self, input_dim, num_classes):
         super().__init__()
         
         self.net = nn.Sequential(
@@ -10,8 +10,7 @@ class MLP(nn.Module):
             nn.ReLU(),
             nn.Linear(64, 64),
             nn.ReLU(),
-            nn.Linear(64, 2),
-            nn.Softmax()
+            nn.Linear(64, num_classes),
         )
 
     def forward(self, x):
