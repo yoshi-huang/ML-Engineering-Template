@@ -42,19 +42,24 @@ def train(model,
 
         # ------
 
-        log_train = f"Epoch {epoch+1} | Train Loss: {epoch_train_loss:.4f} "
-        log_val = f"Epoch {epoch+1} | Val Loss: {epoch_val_loss:.4f} | Val Acc: {epoch_val_acc:.4f} "
-
         if writer:
             writer.add_scalar("Loss/train", epoch_train_loss, epoch+1)
             writer.add_scalar("Loss/val", epoch_val_loss, epoch+1)
             writer.add_scalar("Acc/val", epoch_val_acc, epoch+1)
-
-        if (epochs%(epochs//25))==0 : 
-            logger.info(log_train)
-            logger.info(log_val)
+            
+ 
+        logger.debug("Epoch %d | Train Loss: %.4f", epoch+1, epoch_train_loss)
+        logger.debug("Epoch %d | Val Loss: %.4f | Val Acc: %.4f", epoch+1, epoch_val_loss, epoch_val_acc)
 
     # ------
 
     test_loss, test_acc = evaluate(model, test_loader, loss_fn, device)
-    logger.info(f"TEST | Test Loss: {test_loss:.4f} | Test Acc: {test_acc:.4f}")
+
+    batch = next(iter(test_loader))
+    if writer: writer.add_graph(model, batch[0].to(device))
+    writer.close()
+
+    logger.info(
+        "TEST | Test Loss: %.4f | Test Acc: %.4f",
+        test_loss, test_acc
+        )

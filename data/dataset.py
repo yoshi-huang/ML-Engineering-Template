@@ -15,19 +15,27 @@ class CSVDataset(Dataset):
         return self.X[idx], self.y[idx]
     
 
-def CSV_loader(Dataset_path, categorical_cols=[]):
-    
+def CSV_loader(Dataset_path, logger, categorical_cols=[], feature_cols=[], label_cols=[]):
+
     df = pd.read_csv(Dataset_path)
 
     # one-hot encoding
     df_encoded = pd.get_dummies(df, columns=categorical_cols)
+    logger.debug("Dataset columns type: \n%s", df_encoded.dtypes)
 
-    print(df_encoded.dtypes)
-
-    X = df_encoded.iloc[:, :-1].astype('float32').values  # features
-    y = df_encoded.iloc[:, -1].astype('int64').values   # label
-    print(X.dtype, X.shape)
-    print(y.dtype, y.shape)
+    if feature_cols == [] and label_cols == []:
+        # features
+        X = df_encoded.iloc[:, :-1].astype('float32').values  
+        # label
+        y = df_encoded.iloc[:, -1].astype('float32').values 
+    else:
+        # features
+        X = df_encoded[feature_cols].astype("float32").values
+        # label
+        y = df_encoded[label_cols].astype("float32").values
+       
+    logger.debug("Dataset  input type: %s, shape: %s", X.dtype, X.shape)
+    logger.debug("Dataset output type: %s, shape: %s", y.dtype, y.shape)
 
     X, X_test, y, y_test = train_test_split(
         X, y, test_size=0.1, random_state=42, shuffle=True
