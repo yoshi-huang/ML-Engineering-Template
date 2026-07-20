@@ -1,11 +1,30 @@
 train:
-  batch_size: 32
-  lr: 0.0005
-  epochs: 100
+  batch_size: 6
+  lr: 1.0e-5
+  epochs: 40
+  random_state: 42
 
 data:
-  path: data/
+  path: data/train.csv
+  test_size: 0.15
+  categorical_cols:
+
+  feature_cols:
+
+  label_cols:
+
+
+KFold:
+  n_splits: 5
 
 model:
-  input_dim: 4
+  input_dim: 128
   num_classes: 2
+  hidden_dim: 256
+
+inference:
+  data_path: data/test.csv
+  model_path: 
+  output_path: data/infer.csv
+  batch_size: 64
+  task_id_offset: 892  

@@ -1,154 +1,220 @@
 # ML Template
 
-這是一個精簡的 PyTorch 二元分類訓練模板，適合用 CSV 資料快速建立 MLP baseline。專案已包含資料讀取、資料切分、模型訓練、驗證、測試、日誌紀錄、TensorBoard 視覺化與模型權重輸出。
+一個基於 PyTorch 的表格資料分類訓練框架，支援 Stratified K-Fold 交叉驗證、排列重要性分析與 TensorBoard 視覺化，適合快速套用於 CSV 格式的監督式學習任務。
 
-## 專案結構
+---
 
-```text
-.
-├── main.py                    # 訓練入口：讀設定、建資料集、建模型並開始訓練
-├── requirements.txt           # Python 套件需求
-├── configs/
-│   └── config.yaml            # 訓練、資料與模型參數
-├── data/
-│   ├── full_dataset.csv       # 預設訓練資料
-│   └── dataset.py             # CSV 讀取、one-hot encoding、train/val/test split
-├── engine/
-│   ├── train.py               # 訓練迴圈、TensorBoard 與 logger 紀錄
-│   └── evaluate.py            # 驗證/測試 loss 與 accuracy
-├── models/
-│   ├── model.py               # MLP 模型定義
-│   └── model.pth              # 訓練後輸出的模型權重
-├── utils/
-│   ├── config.py              # 讀取 YAML 並處理命令列參數
-│   ├── logger.py              # 訓練日誌設定
-│   └── seed.py                # 隨機種子工具
-├── logs/                      # 訓練 log 輸出
-├── runs/                      # TensorBoard event files
-└── Scripts/
-    ├── init.bat               # 清理 logs 與 runs
-    └── run.bat                # 啟動虛擬環境、訓練並開啟 TensorBoard
+## 目錄結構
+
 ```
+ML_template/
+├── artifacts/                  # 訓練產出物（特徵名稱、中位數）
+│   ├── feature_names.json
+│   └── median_values.json
+├── configs/
+│   └── config.yaml             # 所有超參數與路徑設定
+├── data/
+│   ├── dataset.py              # 訓練用資料集建構
+│   └── preprocess.py           # 推論用資料預處理
+├── engine/
+│   ├── train.py                # 訓練迴圈
+│   └── evaluate.py             # 評估 & 排列重要性
+├── models/
+│   └── model.py                # MLP + 殘差塊架構
+├── utils/
+│   ├── config.py               # YAML 載入 & CLI 參數解析
+│   ├── logger.py               # 日誌設定
+│   ├── model_utils.py          # 實驗資訊記錄
+│   └── seed.py                 # 隨機種子設定
+├── scripts/
+│   └── init.bat                # 清理 runs/ 目錄
+├── runs/                       # 訓練日誌 & TensorBoard 檔案
+│   └── latest.log
+├── main.py                     # 訓練入口
+├── inference.py                # 推論入口
+└── requirements.txt
+```
+
+---
 
 ## 環境安裝
 
-建議使用 Python 虛擬環境。
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\activate
+```bash
 pip install -r requirements.txt
 ```
 
-如果需要 GPU，請依照你的 CUDA 版本安裝對應的 PyTorch。CPU 環境也可以直接執行。
+PyTorch 需另行安裝（依 CUDA 版本選擇），請參考 [官方安裝指引](https://pytorch.org/get-started/locally/)。
+
+---
 
 ## 快速開始
 
-直接使用預設設定訓練：
-
-```powershell
-python main.py
-```
-
-或覆寫部分訓練參數：
-
-```powershell
-python main.py --epochs 80 --batch_size 32 --lr 0.0005
-```
-
-指定其他 CSV：
-
-```powershell
-python main.py --dataset_path data/full_dataset.csv
-```
-
-Windows 也可以執行：
-
-```bat
-Scripts\run.bat
-```
-
-這個腳本會啟動 `.venv`、執行 `python main.py --epochs 80`，最後用 `tensorboard --logdir=runs` 開啟訓練紀錄。
-
-## 設定檔
-
-預設設定位於 `configs/config.yaml`：
+### 1. 設定 `configs/config.yaml`
 
 ```yaml
 train:
-  batch_size: 32
-  lr: 0.0005
-  epochs: 100
+  batch_size: 6
+  lr: 1.0e-5
+  epochs: 40
+  random_state: 42
 
 data:
-  path: data/full_dataset.csv
+  path: data/train.csv       # 訓練資料路徑
+  test_size: 0.15            # 測試集比例
+  categorical_cols:          # 需要 One-Hot 編碼的欄位（留空則不編碼）
+    - Sex
+    - Embarked
+  feature_cols:              # 特徵欄位（留空則自動取「最後一欄以外的所有欄位」）
+    - Pclass
+    - Sex
+    - Age
+  label_cols:                # 標籤欄位（留空則自動取「最後一欄」）
+    - Survived
+
+KFold:
+  n_splits: 5
 
 model:
-  input_dim: 4
+  input_dim: 128             # 輸入特徵維度（需與預處理後特徵數一致）
   num_classes: 2
+  hidden_dim: 256
+
+inference:
+  data_path: data/test.csv
+  model_path: runs/exp_xxx/fold_1/model.pth   # 選擇要使用的 fold checkpoint
+  output_path: data/infer.csv
+  batch_size: 64
+  task_id_offset: 1        # 輸出 CSV 的起始 ID
 ```
 
-目前 `main.py` 會使用 `config.yaml` 的模型設定建立：
+### 2. 執行訓練
 
-```text
-Linear(input_dim, 64) -> ReLU -> Linear(64, 64) -> ReLU -> Linear(64, num_classes)
+```bash
+python main.py
 ```
 
-optimizer 使用 `AdamW`，loss 使用 `CrossEntropyLoss`。
+支援 CLI 參數覆蓋 config，例如：
 
-## 資料格式
-
-目前資料讀取規則：
-
-- 最後一欄會被視為 label。
-- 其他欄位會被視為 feature。
-- feature 會轉成 `float32`。
-- label 會轉成 PyTorch `long`，以搭配 `CrossEntropyLoss`。
-- 資料會先切出 10% test，再從剩餘資料切出 10% validation。
-
-如果你的 CSV 有類別欄位，可以在 `main.py` 的 `categorical_cols` 加入欄位名稱，`data/dataset.py` 會使用 `pandas.get_dummies` 做 one-hot encoding。
-
-## 訓練流程
-
-```mermaid
-flowchart TD
-    A["main.py"] --> B["讀取 configs/config.yaml 與 CLI 參數"]
-    B --> C["CSV_loader 讀取 CSV"]
-    C --> D["切分 Train / Validation / Test"]
-    D --> E["建立 DataLoader"]
-    E --> F["建立 MLP 模型"]
-    F --> G["AdamW + CrossEntropyLoss"]
-    G --> H["訓練 epochs"]
-    H --> I["每個 epoch 評估 validation loss / accuracy"]
-    I --> J["寫入 logs 與 TensorBoard"]
-    J --> H
-    H --> K["測試 test loss / accuracy"]
-    K --> L["儲存 models/model.pth"]
+```bash
+python main.py --epochs 60 --lr 1e-4 --kfold 3 --batch_size 32
 ```
 
-## 輸出結果
+| 參數 | 說明 | 對應 config |
+|---|---|---|
+| `--epochs` | 訓練 epoch 數 | `train.epochs` |
+| `--lr` | 學習率 | `train.lr` |
+| `--batch_size` | Batch 大小 | `train.batch_size` |
+| `--kfold` | K-Fold 折數 | `KFold.n_splits` |
+| `--hidden_dim` | 隱藏層寬度 | `model.hidden_dim` |
+| `--dataset_path` | 訓練資料路徑 | `data.path` |
+| `--test_size` | 測試集比例 | `data.test_size` |
+| `--random_state` | 隨機種子 | `train.random_state` |
 
-訓練完成後會產生：
+### 3. 執行推論
 
-| 類型 | 位置 |
-| --- | --- |
-| 模型權重 | `models/model.pth` |
-| 單次實驗 log | `logs/exp_{timestamp}/train.log` |
-| 最新 log | `logs/latest.log` |
-| TensorBoard | `runs/exp_{timestamp}/` |
+完成訓練後，從 `runs/` 中選擇 checkpoint，填入 `config.yaml` 的 `inference.model_path`，再執行：
 
-查看 TensorBoard：
-
-```powershell
-tensorboard --logdir=runs
+```bash
+python inference.py
 ```
 
-## 清理訓練輸出
+結果會輸出到 `inference.output_path` 指定的路徑（預設 `data/infer.csv`）。
 
-若要清空 `logs` 與 `runs` 內的舊實驗輸出：
+---
+
+## 訓練流程說明
+
+```
+main.py
+  ├── 載入 config（YAML + CLI 覆蓋）
+  ├── build_train_dataset()  →  儲存 artifacts/
+  └── Stratified K-Fold 迴圈
+        ├── 初始化 MLP + AdamW + CrossEntropyLoss
+        ├── train()  →  逐 epoch 訓練 & 驗證
+        │     └── evaluate()  →  計算 loss & accuracy
+        ├── sensitivity_analysis()  →  排列重要性
+        ├── 儲存 model.pth
+        └── 印出 fold 分數摘要
+```
+
+每個 fold 的輸出存放於 `runs/<exp_name>/fold_<n>/`：
+
+```
+runs/
+└── exp_1234567890/
+    ├── fold_1/
+    │   ├── train.log
+    │   ├── model.pth
+    │   └── events.out.tfevents.*   ← TensorBoard
+    ├── fold_2/
+    │   └── ...
+    └── latest.log                  ← 最新一次執行的日誌（每次覆蓋）
+```
+
+---
+
+## 模型架構
+
+`MLP`（`models/model.py`）由以下三個部分組成：
+
+1. **Input Projection**：`Linear → BatchNorm1d → ReLU`
+2. **3 × Residual Block**：每個 block 為 `Linear → BatchNorm1d → ReLU`，加上 skip connection
+3. **Output Head**：`Linear(hidden_dim → num_classes)`
+
+---
+
+## TensorBoard 視覺化
+
+訓練過程中自動寫入以下指標，執行以下指令即可開啟：
+
+```bash
+tensorboard --logdir runs/
+```
+
+| 指標 | 說明 |
+|---|---|
+| `Loss/train` | 每 epoch 的訓練 loss |
+| `Loss/val` | 每 epoch 的驗證 loss |
+| `Acc/val` | 每 epoch 的驗證準確率 |
+| 計算圖 | 訓練結束後記錄模型結構 |
+
+---
+
+## 特徵重要性
+
+訓練完成後，系統會自動執行**排列重要性分析（Permutation Importance）**：依序對每個特徵欄位隨機打亂，計算準確率下降幅度。下降越多代表該特徵對模型越重要，結果會以 group（欄位前綴）彙總並輸出到日誌。
+
+---
+
+## 資料預處理
+
+| 情境 | 說明 |
+|---|---|
+| `feature_cols` / `label_cols` 留空 | **簡易模式**：對 `categorical_cols` 做 One-Hot，取最後一欄為標籤 |
+| 明確指定欄位 | **完整模式**：自動補全 NaN（以訓練集中位數填補）、加入缺失值指示旗標、One-Hot 編碼 |
+
+推論時會載入 `artifacts/` 內的 `feature_names.json` 與 `median_values.json`，確保特徵空間與訓練時完全一致。
+
+---
+
+## 清理訓練記錄
 
 ```bat
-Scripts\init.bat
+scripts\init.bat
 ```
 
-> 注意：這會刪除 `logs` 與 `runs` 底下的實驗資料夾。
+執行後會清空 `runs/` 下所有子資料夾，並重置 `latest.log`。
+
+---
+
+## 依賴套件
+
+| 套件 | 用途 |
+|---|---|
+| `torch` | 模型訓練與推論 |
+| `scikit-learn` | Stratified K-Fold、train/test split |
+| `pandas` / `numpy` | 資料處理 |
+| `pyyaml` | 讀取設定檔 |
+| `tensorboard` | 訓練視覺化 |
+| `tqdm` / `rich` | 進度條顯示 |
+| `matplotlib` | 圖表（可擴充使用） |
